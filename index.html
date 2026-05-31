@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌀 Bestiário Aleatório</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;900&family=Inter:wght@400;600;700&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0c29;
+      --bg2: #1a1040;
+      --bg3: #24243e;
+      --glass: rgba(255,255,255,0.06);
+      --glass-border: rgba(255,255,255,0.12);
+      --text: #fff;
+      --muted: rgba(255,255,255,0.4);
+      --accent1: #FF6B6B;
+      --accent2: #FFC857;
+      --accent3: #56CCF2;
+      --accent4: #6C63FF;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 40%, var(--bg3) 100%);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--text);
+      padding: 24px 16px 48px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(22px, 6vw, 36px);
+      font-weight: 900;
+      background: linear-gradient(135deg, #FF6B6B, #FFC857, #56CCF2, #6C63FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    header p {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* ── LAYOUT ── */
+    .main-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .top-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    /* ── WHEEL ── */
+    .wheel-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+    }
+
+    #wheelCanvas {
+      display: block;
+      border-radius: 50%;
+      box-shadow: 0 0 48px rgba(255,107,107,0.35), 0 8px 32px rgba(0,0,0,0.4);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    #wheelCanvas:hover { transform: scale(1.015); }
+    #wheelCanvas.spinning { cursor: wait; }
+
+    .wheel-hint {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ── RESULT CARD (wheel) ── */
+    .result-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 14px 18px;
+      text-align: center;
+      width: 300px;
+      display: none;
+    }
+    .result-card.visible { display: block; }
+    .result-card .animal-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .result-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+    .result-card .img-placeholder {
+      width: 100%;
+      height: 130px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+    }
+    .result-card .img-loading {
+      width: 100%;
+      height: 130px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ── CATEGORIES ── */
+    .cats-col {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 230px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .cats-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      padding-left: 4px;
+      margin-bottom: 2px;
+    }
+
+    .cat-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.1s;
+      min-height: 54px;
+      user-select: none;
+    }
+    .cat-row:hover {
+      background: rgba(255,255,255,0.09);
+      border-color: rgba(255,255,255,0.2);
+      transform: translateX(2px);
+    }
+    .cat-row:active { transform: scale(0.98); }
+    .cat-row.filled {
+      background: linear-gradient(135deg, rgba(255,255,255,0.11), rgba(255,255,255,0.05));
+      border-color: rgba(255,255,255,0.22);
+    }
+
+    .cat-icon { font-size: 18px; min-width: 28px; }
+
+    .cat-text { flex: 1; }
+    .cat-text .cat-label-name {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .cat-text .cat-result {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .cat-text .cat-empty {
+      font-size: 12px;
+      color: rgba(255,255,255,0.25);
+      font-style: italic;
+    }
+
+    /* ── CATEGORY DETAIL ── */
+    .cat-detail {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 14px 18px;
+      width: 100%;
+      max-width: 520px;
+      display: none;
+      gap: 16px;
+      align-items: center;
+    }
+    .cat-detail.visible { display: flex; }
+    .cat-detail .detail-info { flex: 1; }
+    .cat-detail .detail-cat {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .cat-detail .detail-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+    }
+    .cat-detail img {
+      width: 120px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .cat-detail .img-placeholder {
+      width: 120px;
+      height: 100px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      flex-shrink: 0;
+    }
+    .cat-detail .img-loading {
+      width: 120px;
+      height: 100px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    /* ── BUTTONS ── */
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      padding: 13px 28px;
+      border-radius: 50px;
+      border: none;
+      background: linear-gradient(135deg, #FF6B6B, #FFC857);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 24px rgba(255,107,107,0.4);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn-primary:hover { box-shadow: 0 6px 28px rgba(255,107,107,0.55); }
+    .btn-primary:active { transform: scale(0.96); }
+
+    .btn-ghost {
+      padding: 13px 28px;
+      border-radius: 50px;
+      border: 2px solid rgba(255,255,255,0.18);
+      background: transparent;
+      color: rgba(255,255,255,0.65);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: all 0.2s;
+    }
+    .btn-ghost:hover {
+      border-color: rgba(255,255,255,0.45);
+      color: #fff;
+    }
+    .btn-ghost:active { transform: scale(0.96); }
+
+    /* ── SUMMARY ── */
+    .summary {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 18px;
+      padding: 16px 18px;
+      display: none;
+    }
+    .summary.visible { display: block; }
+    .summary-title {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 13px;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row .s-cat { color: var(--muted); }
+    .summary-row .s-val { font-weight: 700; }
+
+    /* ── SPINNER ANIMATION ── */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .loading-text { animation: pulse 1.2s ease infinite; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🌀 Bestiário Aleatório</h1>
+  <p>Criador de criaturas exóticas &nbsp;•&nbsp; <span id="animalCount"></span> animais</p>
+</header>
+
+<div class="main-wrap">
+  <div class="top-section">
+    <!-- WHEEL -->
+    <div class="wheel-col">
+      <div class="wheel-wrap">
+        <svg class="wheel-pointer" width="28" height="36" viewBox="0 0 28 36">
+          <polygon points="14,36 2,4 26,4" fill="#FF3366" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="14,30 6,8 22,8" fill="#FF6B9D"/>
+        </svg>
+        <canvas id="wheelCanvas" width="320" height="320" title="Clique para girar"></canvas>
+      </div>
+      <p class="wheel-hint">clique na roleta para girar livremente</p>
+
+      <div class="result-card" id="wheelResult">
+        <div class="animal-name" id="wheelResultName"></div>
+        <div id="wheelResultImg"></div>
+      </div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="cats-col">
+      <div class="cats-label">Partes da criatura — <span id="fillCount">0</span>/9</div>
+      <div id="catList"></div>
+    </div>
+  </div>
+
+  <!-- CATEGORY DETAIL -->
+  <div class="cat-detail" id="catDetail">
+    <div class="detail-info">
+      <div class="detail-cat" id="detailCatLabel"></div>
+      <div class="detail-name" id="detailAnimalName"></div>
+    </div>
+    <div id="detailImg"></div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="actions">
+    <button class="btn-primary" id="btnRollAll">🎲 Rolar Tudo</button>
+    <button class="btn-ghost" id="btnReset">↺ Resetar</button>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary" id="summary">
+    <div class="summary-title">Resumo da criatura</div>
+    <div id="summaryRows"></div>
+  </div>
+</div>
+
+<script>
+const ANIMALS = [
+  { name: "Axolote",                  emoji: "🦎", wiki: "Axolotl" },
+  { name: "Tarsio",                   emoji: "🐒", wiki: "Tarsier" },
+  { name: "Aye-Aye",                  emoji: "🐒", wiki: "Aye-aye" },
+  { name: "Fossa",                    emoji: "🐈", wiki: "Fossa_(animal)" },
+  { name: "Narval",                   emoji: "🦄", wiki: "Narwhal" },
+  { name: "Dugongo",                  emoji: "🐋", wiki: "Dugong" },
+  { name: "Okapi",                    emoji: "🦓", wiki: "Okapi" },
+  { name: "Tamanduá-bandeira",        emoji: "🐜", wiki: "Giant_anteater" },
+  { name: "Pangolim",                 emoji: "🦔", wiki: "Pangolin" },
+  { name: "Aardvark",                 emoji: "🐷", wiki: "Aardvark" },
+  { name: "Numbat",                   emoji: "🦡", wiki: "Numbat" },
+  { name: "Quoleiro",                 emoji: "🐾", wiki: "Quoll" },
+  { name: "Diabo-da-Tasmânia",        emoji: "😈", wiki: "Tasmanian_devil" },
+  { name: "Wombat",                   emoji: "🐨", wiki: "Wombat" },
+  { name: "Quokka",                   emoji: "😊", wiki: "Quokka" },
+  { name: "Tuatara",                  emoji: "🦎", wiki: "Tuatara" },
+  { name: "Blobfish",                 emoji: "😟", wiki: "Blobfish" },
+  { name: "Peixe-pedra",              emoji: "🐟", wiki: "Stonefish" },
+  { name: "Peixe-sapo",               emoji: "🐡", wiki: "Frogfish" },
+  { name: "Dragão-de-Komodo",         emoji: "🦎", wiki: "Komodo_dragon" },
+  { name: "Mamba Negra",              emoji: "🐍", wiki: "Black_mamba" },
+  { name: "Cascavel",                 emoji: "🐍", wiki: "Rattlesnake" },
+  { name: "Víbora-das-Gabões",        emoji: "🐍", wiki: "Gaboon_viper" },
+  { name: "Geco Folha",               emoji: "🦎", wiki: "Uroplatus" },
+  { name: "Camaleão-Jackson",         emoji: "🦎", wiki: "Jackson%27s_chameleon" },
+  { name: "Basilisco",                emoji: "🦎", wiki: "Basilisk_lizard" },
+  { name: "Dragão Azul",              emoji: "🐌", wiki: "Glaucus_atlanticus" },
+  { name: "Polvo-Anel-Azul",          emoji: "🐙", wiki: "Blue-ringed_octopus" },
+  { name: "Nautilus",                 emoji: "🐚", wiki: "Nautilus_(genus)" },
+  { name: "Lagosta-Mantis",           emoji: "🦐", wiki: "Mantis_shrimp" },
+  { name: "Caranguejo-Violinista",    emoji: "🦀", wiki: "Fiddler_crab" },
+  { name: "Caranguejo-Ferradura",     emoji: "🦀", wiki: "Horseshoe_crab" },
+  { name: "Peixe-Lua",                emoji: "🐡", wiki: "Ocean_sunfish" },
+  { name: "Baleia Azul",              emoji: "🐋", wiki: "Blue_whale" },
+  { name: "Tubarão-Baleia",           emoji: "🦈", wiki: "Whale_shark" },
+  { name: "Tubarão-Duende",           emoji: "🦈", wiki: "Goblin_shark" },
+  { name: "Tubarão-Franja",           emoji: "🦈", wiki: "Frilled_shark" },
+  { name: "Quimera",                  emoji: "🐟", wiki: "Chimaera_(fish)" },
+  { name: "Peixe-Dragão",             emoji: "🐟", wiki: "Dragonfish" },
+  { name: "Peixe-Víbora",             emoji: "🐟", wiki: "Viperfish" },
+  { name: "Peixe-Angler",             emoji: "🐡", wiki: "Anglerfish" },
+  { name: "Polvo Mimic",              emoji: "🐙", wiki: "Mimic_octopus" },
+  { name: "Lula-Vampiro",             emoji: "🦑", wiki: "Vampire_squid" },
+  { name: "Lula-Colossal",            emoji: "🦑", wiki: "Colossal_squid" },
+  { name: "Estrela-do-Mar-Sol",       emoji: "⭐", wiki: "Sunflower_sea_star" },
+  { name: "Pepino-do-Mar",            emoji: "🥒", wiki: "Sea_cucumber" },
+  { name: "Lírio-do-Mar",             emoji: "🌺", wiki: "Crinoid" },
+  { name: "Peixe-Faca",               emoji: "🐟", wiki: "Glass_knifefish" },
+  { name: "Peixe-Elefante",           emoji: "🐟", wiki: "Elephantnose_fish" },
+  { name: "Enguia-Elétrica",          emoji: "⚡", wiki: "Electric_eel" },
+  { name: "Escorpião-Imperador",      emoji: "🦂", wiki: "Emperor_scorpion" },
+  { name: "Besouro-Hércules",         emoji: "🪲", wiki: "Dynastes_hercules" },
+  { name: "Bicho-Pau-Gigante",        emoji: "🪵", wiki: "Phobaeticus_chani" },
+  { name: "Mariposa-Atlas",           emoji: "🦋", wiki: "Atlas_moth" },
+  { name: "Borboleta-Azul-Morpho",    emoji: "🦋", wiki: "Morpho_didius" },
+  { name: "Louva-Deus-Flor",          emoji: "🌸", wiki: "Hymenopus_coronatus" },
+  { name: "Louva-Deus-Fantasma",      emoji: "👻", wiki: "Phyllocrania_paradoxa" },
+  { name: "Bicho-Folha",              emoji: "🍃", wiki: "Phyllium" },
+  { name: "Cigarra-Periódica",        emoji: "🎵", wiki: "Periodical_cicadas" },
+  { name: "Gafanhoto-Migrante",       emoji: "🌾", wiki: "Locust" },
+  { name: "Formiga-Bala",             emoji: "🐜", wiki: "Paraponera_clavata" },
+  { name: "Marabunta",                emoji: "🐜", wiki: "Army_ant" },
+  { name: "Zangão-Gigante-Japonês",   emoji: "🐝", wiki: "Japanese_giant_hornet" },
+  { name: "Mosca-Ouro",               emoji: "✨", wiki: "Chrysomya_megacephala" },
+  { name: "Beija-flor-de-Topázio",    emoji: "🌈", wiki: "Topaz_hummingbird" },
+  { name: "Ave-do-Paraíso",           emoji: "🦜", wiki: "Bird-of-paradise" },
+  { name: "Ave-Lira",                 emoji: "🎵", wiki: "Superb_lyrebird" },
+  { name: "Fragata",                  emoji: "❤️", wiki: "Magnificent_frigatebird" },
+  { name: "Condor-dos-Andes",         emoji: "🦅", wiki: "Andean_condor" },
+  { name: "Casuária",                 emoji: "🦃", wiki: "Cassowary" },
+  { name: "Cágado-Matamata",          emoji: "🐢", wiki: "Chelus_fimbriata" },
+  { name: "Tartaruga-de-Couro",       emoji: "🐢", wiki: "Leatherback_sea_turtle" },
+  { name: "Jacaré-Negro",             emoji: "🐊", wiki: "Black_caiman" },
+  { name: "Gavial",                   emoji: "🐊", wiki: "Gharial" },
+  { name: "Rã-Morango",               emoji: "🐸", wiki: "Oophaga_pumilio" },
+  { name: "Rã-de-Vidro",              emoji: "🐸", wiki: "Glass_frog" },
+  { name: "Sapo-Cornudo",             emoji: "🐸", wiki: "Ceratophrys" },
+  { name: "Salamandra-Gigante-Chinesa", emoji:"🦎", wiki: "Chinese_giant_salamander" },
+  { name: "Cecília",                  emoji: "🐍", wiki: "Caecilian" },
+  { name: "Olm",                      emoji: "🤍", wiki: "Olm" },
+  { name: "Orca",                     emoji: "🐋", wiki: "Orca" },
+  { name: "Beluga",                   emoji: "🐳", wiki: "Beluga_whale" },
+  { name: "Ornitorrinco",             emoji: "🦆", wiki: "Platypus" },
+  { name: "Equidna",                  emoji: "🦔", wiki: "Echidna" },
+  { name: "Lobo-Guará",               emoji: "🐺", wiki: "Maned_wolf" },
+  { name: "Orix",                     emoji: "🦌", wiki: "Gemsbok" },
+  { name: "Saiga",                    emoji: "🐐", wiki: "Saiga_antelope" },
+  { name: "Gêrenuco",                 emoji: "🦒", wiki: "Gerenuk" },
+  { name: "Hiena-Listrada",           emoji: "🐕", wiki: "Striped_hyena" },
+  { name: "Linsang",                  emoji: "🐆", wiki: "Linsang" },
+  { name: "Binturão",                 emoji: "🐻", wiki: "Binturong" },
+  { name: "Civeta das Palmeiras",     emoji: "🐾", wiki: "Asian_palm_civet" },
+  { name: "Rato-Elefante",            emoji: "🐭", wiki: "Elephant_shrew" },
+  { name: "Tenreco",                  emoji: "🦔", wiki: "Tenrec" },
+  { name: "Solenodon",                emoji: "🐀", wiki: "Solenodon" },
+  { name: "Musaranho-Estrela",        emoji: "⭐", wiki: "Star-nosed_mole" },
+  { name: "Markhor",                  emoji: "🐐", wiki: "Markhor" },
+  { name: "Zebra-de-Grévy",           emoji: "🦓", wiki: "Gr%C3%A9vy%27s_zebra" },
+  { name: "Tapir",                    emoji: "🐷", wiki: "Tapir" },
+  { name: "Rinoceronte-de-Java",      emoji: "🦏", wiki: "Javan_rhinoceros" },
+  { name: "Hipopótamo-Pigmeu",        emoji: "🦛", wiki: "Pygmy_hippopotamus" },
+];
+
+const CATEGORIES = [
+  { id: "cabeca",  label: "🗣️ Cabeça"  },
+  { id: "olhos",   label: "👁️ Olhos"   },
+  { id: "nariz",   label: "👃 Nariz"   },
+  { id: "boca",    label: "👄 Boca"    },
+  { id: "orelhas", label: "🐰 Orelhas" },
+  { id: "corpo",   label: "🫀 Corpo"   },
+  { id: "membros", label: "🦾 Membros" },
+  { id: "rabo",    label: "🐾 Rabo"    },
+  { id: "extra",   label: "✨ Extra"   },
+];
+
+const COLORS = [
+  "#FF6B6B","#FF8E53","#FFC857","#A8E063","#56CCF2",
+  "#6C63FF","#F953C6","#B91372","#2ECC71","#E74C3C",
+  "#9B59B6","#3498DB","#E67E22","#1ABC9C","#F39C12",
+  "#D35400","#2980B9","#8E44AD","#27AE60","#C0392B",
+];
+
+// ── STATE ──
+let results = {};
+let wheelRotation = 0;
+let isSpinning = false;
+let animFrameId = null;
+
+// ── WIKIPEDIA IMAGE FETCH ──
+async function fetchWikiImage(wikiPage) {
+  try {
+    const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${wikiPage}&prop=pageimages&format=json&pithumbsize=400&origin=*`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const pages = data.query.pages;
+    const page = Object.values(pages)[0];
+    if (page && page.thumbnail && page.thumbnail.source) {
+      return page.thumbnail.source;
+    }
+  } catch(e) {}
+  return null;
+}
+
+function makeImgLoading() {
+  const d = document.createElement('div');
+  d.className = 'img-loading loading-text';
+  d.textContent = '🔍 buscando...';
+  return d;
+}
+
+function makeImgPlaceholder(emoji) {
+  const d = document.createElement('div');
+  d.className = 'img-placeholder';
+  d.textContent = emoji;
+  return d;
+}
+
+async function renderAnimalImg(container, animal) {
+  container.innerHTML = '';
+  const loading = makeImgLoading();
+  container.appendChild(loading);
+
+  const src = await fetchWikiImage(animal.wiki);
+  container.innerHTML = '';
+
+  if (src) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = animal.name;
+    img.onerror = () => {
+      container.innerHTML = '';
+      container.appendChild(makeImgPlaceholder(animal.emoji));
+    };
+    container.appendChild(img);
+  } else {
+    container.appendChild(makeImgPlaceholder(animal.emoji));
+  }
+}
+
+// ── WHEEL ──
+const canvas = document.getElementById('wheelCanvas');
+const ctx = canvas.getContext('2d');
+const SLICE = (2 * Math.PI) / ANIMALS.length;
+
+function drawWheel(rot) {
+  const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 8;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // glow ring
+  const grd = ctx.createRadialGradient(cx, cy, r-10, cx, cy, r+8);
+  grd.addColorStop(0, 'rgba(255,255,255,0.25)');
+  grd.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.beginPath(); ctx.arc(cx, cy, r+8, 0, 2*Math.PI);
+  ctx.fillStyle = grd; ctx.fill();
+
+  for (let i = 0; i < ANIMALS.length; i++) {
+    const start = rot + i * SLICE, end = start + SLICE;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = COLORS[i % COLORS.length]; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1; ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + SLICE / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.font = 'bold 8px Inter, sans-serif';
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 3;
+    ctx.fillText(ANIMALS[i].name, r - 4, 3);
+    ctx.restore();
+  }
+
+  // center
+  const cGrd = ctx.createRadialGradient(cx, cy, 0, cx, cy, 28);
+  cGrd.addColorStop(0, '#fff'); cGrd.addColorStop(1, '#ddd');
+  ctx.beginPath(); ctx.arc(cx, cy, 28, 0, 2*Math.PI);
+  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 10;
+  ctx.fillStyle = cGrd; ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.font = '20px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#333'; ctx.fillText('🎲', cx, cy);
+}
+
+drawWheel(0);
+
+canvas.addEventListener('click', () => {
+  if (isSpinning) return;
+  isSpinning = true;
+  canvas.classList.add('spinning');
+
+  const totalRot = (Math.random() * 8 + 6) * 2 * Math.PI;
+  const duration = 4000;
+  const start = performance.now();
+  const startRot = wheelRotation;
+
+  function animate(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 4);
+    wheelRotation = startRot + totalRot * ease;
+    drawWheel(wheelRotation);
+
+    if (progress < 1) {
+      animFrameId = requestAnimationFrame(animate);
+    } else {
+      isSpinning = false;
+      canvas.classList.remove('spinning');
+      const finalRot = wheelRotation % (2 * Math.PI);
+      const pointerAngle = (Math.PI * 1.5 - finalRot + 2 * Math.PI * 100) % (2 * Math.PI);
+      const idx = Math.floor(pointerAngle / SLICE) % ANIMALS.length;
+      showWheelResult(ANIMALS[idx]);
+    }
+  }
+  animFrameId = requestAnimationFrame(animate);
+});
+
+function showWheelResult(animal) {
+  const card = document.getElementById('wheelResult');
+  document.getElementById('wheelResultName').textContent = animal.emoji + ' ' + animal.name;
+  card.classList.add('visible');
+  renderAnimalImg(document.getElementById('wheelResultImg'), animal);
+}
+
+// ── CATEGORIES ──
+function buildCatList() {
+  const list = document.getElementById('catList');
+  list.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const row = document.createElement('div');
+    row.className = 'cat-row' + (results[cat.id] ? ' filled' : '');
+    row.dataset.catId = cat.id;
+
+    const icon = document.createElement('div');
+    icon.className = 'cat-icon';
+    icon.textContent = cat.label.split(' ')[0];
+
+    const text = document.createElement('div');
+    text.className = 'cat-text';
+
+    const labelName = document.createElement('div');
+    labelName.className = 'cat-label-name';
+    labelName.textContent = cat.label.split(' ').slice(1).join(' ');
+
+    const val = document.createElement('div');
+    if (results[cat.id]) {
+      val.className = 'cat-result';
+      val.textContent = results[cat.id].emoji + ' ' + results[cat.id].name;
+    } else {
+      val.className = 'cat-empty';
+      val.textContent = 'clique para rolar ✦';
+    }
+
+    text.appendChild(labelName);
+    text.appendChild(val);
+    row.appendChild(icon);
+    row.appendChild(text);
+
+    row.addEventListener('click', () => spinForCategory(cat.id));
+    list.appendChild(row);
+  });
+
+  const filled = Object.keys(results).length;
+  document.getElementById('fillCount').textContent = filled;
+  updateSummary();
+}
+
+function spinForCategory(catId) {
+  const animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+  results[catId] = animal;
+  buildCatList();
+  showCatDetail(catId, animal);
+}
+
+function showCatDetail(catId, animal) {
+  const cat = CATEGORIES.find(c => c.id === catId);
+  document.getElementById('detailCatLabel').textContent = cat.label;
+  document.getElementById('detailAnimalName').textContent = animal.emoji + ' ' + animal.name;
+  document.getElementById('catDetail').classList.add('visible');
+  renderAnimalImg(document.getElementById('detailImg'), animal);
+}
+
+function updateSummary() {
+  const filled = CATEGORIES.filter(c => results[c.id]);
+  const summary = document.getElementById('summary');
+  const rows = document.getElementById('summaryRows');
+
+  if (filled.length === 0) {
+    summary.classList.remove('visible');
+    return;
+  }
+  summary.classList.add('visible');
+  rows.innerHTML = '';
+  filled.forEach(cat => {
+    const row = document.createElement('div');
+    row.className = 'summary-row';
+    row.innerHTML = `<span class="s-cat">${cat.label}</span><span class="s-val">${results[cat.id].emoji} ${results[cat.id].name}</span>`;
+    rows.appendChild(row);
+  });
+}
+
+// ── BUTTONS ──
+document.getElementById('btnRollAll').addEventListener('click', () => {
+  CATEGORIES.forEach(cat => {
+    results[cat.id] = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+  });
+  buildCatList();
+  document.getElementById('catDetail').classList.remove('visible');
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  results = {};
+  buildCatList();
+  document.getElementById('catDetail').classList.remove('visible');
+  document.getElementById('wheelResult').classList.remove('visible');
+  document.getElementById('summary').classList.remove('visible');
+});
+
+// ── INIT ──
+document.getElementById('animalCount').textContent = ANIMALS.length;
+buildCatList();
+</script>
+</body>
+</html>
